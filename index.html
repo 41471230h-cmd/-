@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>師大大獅</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="world/world.css">
+    <link rel="stylesheet" href="world/scene.css">
+</head>
+<body>
+
+    <div id="welcome-screen">
+        <div id="cover-stage">
+            <h1>大獅闖師大</h1>
+            <button onclick="startIntro()">開始冒險</button>
+        </div>
+    </div>
+
+    <div id="howto-screen" hidden>
+        <div id="howto-box">
+            <h2>操作說明</h2>
+            <ul>
+                <li><b>移動</b><span>方向鍵 ← ↑ → ↓（手機／平板：手指在畫面上拖曳）</span></li>
+                <li><b>進入建築</b><span>走到建築正門前的門口即可進入</span></li>
+                <li><b>跑酷</b><span>空白鍵、↑ 或點擊畫面跳躍，跳過障礙；跑越遠學分越多</span></li>
+                <li><b>三選一</b><span>走到 A、B、C 課桌作答，共 5 題</span></li>
+                <li><b>目標</b><span>累積 128 學分，到「畢業結算」畢業</span></li>
+            </ul>
+            <button id="howto-go" onclick="beginVideo()">我知道了，出發！</button>
+        </div>
+    </div>
+
+    <div id="video-screen" hidden>
+        <button id="skip-button" onclick="skipIntro()">跳過 ▶▶</button>
+        <video id="intro-video" controls playsinline preload="auto">
+            <source src="assets/videos/ddd.mp4" type="video/mp4">
+            你的瀏覽器不支援影片播放。
+        </video>
+    </div>
+
+<div id="dialogue-screen" hidden style="background-image:url('assets/images/campus-library.jpg')">
+    <button id="dlg-skip" onclick="endDialogue()">跳過對話 ▶▶</button>
+    <img id="dlg-girl" src="assets/images/girl-front.png" alt="小美">
+    <img id="dlg-lion" src="assets/images/lion-front.png" alt="大獅">
+    <div id="dlg-box">
+        <div id="dlg-name"></div>
+        <p id="dlg-text"></p>
+        <span id="dlg-next">▼</span>
+    </div>
+</div>
+
+<div id="world-screen" hidden>
+    <div id="world-map-container">
+
+        <canvas id="world-map" width="1600" height="900" aria-label="師大大獅大世界地圖"></canvas>
+
+        <!-- 學分（公館入口對面的空白區） -->
+        <div id="credit-panel">
+            <div id="credit-total"></div>
+            <div id="credit-left"></div>
+            <button onclick="toggleCredits()">各建築明細</button>
+            <button onclick="showResult()">畢業結算</button>
+            <div id="credit-detail" hidden>
+                <div id="credit-list"></div>
+                <button onclick="resetCredits()">重新累積</button>
+            </div>
+        </div>
+
+        <!-- 玩家角色 -->
+        <div id="world-player"></div>
+
+        <div class="world-entry main-entry">
+            <span>本部入口</span>
+        </div>
+
+        <div class="world-entry library-entry">
+            <span>圖書館入口</span>
+        </div>
+
+        <div class="world-entry gongguan-entry">
+            <span>公館入口</span>
+        </div>
+
+
+
+    </div>
+</div>
+
+    <h2 id="world-title">大地圖</h2>
+    <div id="result-screen" hidden>
+        <div id="result-box">
+            <!-- 圖一＝畢業失敗、圖二＝畢業成功，跟結算框同時出現 -->
+            <img id="result-fail-img" src="assets/images/ending-fail.jpg" alt="畢業失敗的大獅" hidden>
+            <img id="result-pass-img" src="assets/images/ending-pass.jpg" alt="畢業成功的大獅" hidden>
+            <div id="result-info">
+                <h1 id="result-title"></h1>
+                <p id="result-text"></p>
+                <button id="result-restart" onclick="returnToStart()">重新開始累積</button>
+                <button id="result-finish" onclick="returnToStart()">結束遊戲</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="campus-screen" hidden>
+        <canvas id="campus-canvas"></canvas>
+        <h2 id="campus-title"></h2>
+        <button class="back-btn" onclick="leaveScene()">回到大地圖</button>
+    </div>
+
+    <div id="hall-screen" hidden>
+        <canvas id="hall-canvas" width="1152" height="864"></canvas>
+        <h2 id="hall-title"></h2>
+        <button class="back-btn" onclick="leaveRoom()">離開建築</button>
+    </div>
+
+    <div id="run-screen" hidden>
+        <canvas id="run-canvas" width="1344" height="756"></canvas>
+        <div id="run-rules" class="rules-overlay">
+            <div class="rules-box">
+                <h2>🏃 跑酷規則</h2>
+                <ul>
+                    <li><b>操作</b><span>按<strong>空白鍵</strong>、<strong>↑</strong>，或<strong>點一下畫面</strong>跳躍，跳過迎面而來的障礙物。撞到障礙物，這一局就結束。</span></li>
+                    <li><b>學分</b><span>學分看這一局<strong>跑了多遠</strong>：跑滿 100 公尺得 <strong>6 學分</strong>，之後每多跑 100 公尺再加 <strong>1 學分</strong>，跑到 600 公尺就達到上限 <strong>11 學分</strong>。不到 100 公尺沒有學分。</span></li>
+                    <li><b>對照表</b><span>
+                        <table class="rules-table">
+                            <tr><th>距離</th><td>&lt;100</td><td>100</td><td>200</td><td>300</td><td>400</td><td>500</td><td>600+</td></tr>
+                            <tr><th>學分</th><td>0</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td></tr>
+                        </table></span></li>
+                    <li><b>沒有距離上限</b><span>超過 600 公尺還能一直跑下去，想跑多遠都可以，只是學分不會再增加（最高 11 學分）。</span></li>
+                    <li><b>越跑越難</b><span>速度會越來越快，障礙物也越來越密。跑到 200、500 公尺時會換場景（進入第 2、第 3 階段），音樂也會跟著換。</span></li>
+                    <li><b>結束之後</b><span><strong>再次遊玩</strong>：重新挑戰，學分只記最高的那一次。<br><strong>退出遊戲</strong>：這棟建築的跑酷從此關閉，不能再進入。<br><strong>回到走廊</strong>：先離開，之後還能回來挑戰。</span></li>
+                    <li><b>畢業</b><span>每棟建築的學分，取「跑酷」和「三選一」兩關中較高的那一個；全部加起來滿 <strong>128 學分</strong>就能畢業。</span></li>
+                </ul>
+                <button id="run-rules-go" onclick="startRunNow()">開始跑酷</button>
+            </div>
+        </div>
+        <div id="run-menu" hidden>
+            <p id="run-score"></p>
+            <button onclick="resetRun()">再次遊玩</button>
+            <button onclick="exitRun()">退出遊戲</button>
+        </div>
+        <button class="back-btn" onclick="leaveRun()">回到走廊</button>
+    </div>
+
+    <div id="quiz-screen" hidden>
+        <canvas id="quiz-canvas" width="1411" height="823"></canvas>
+        <h2 id="quiz-title"></h2>
+        <div id="quiz-rules" class="rules-overlay" hidden>
+            <div class="rules-box">
+                <h2>📚 三選一規則</h2>
+                <ul>
+                    <li><b>玩法</b><span>房間裡有 <strong>5 張書桌</strong>，用<strong>方向鍵</strong>（或拖曳）走到書桌前就會出題。每題有 3 個選項，走到你認為正確的那張課桌椅就是作答。</span></li>
+                    <li><b>出題</b><span>題目來自這棟建築對應的學院題庫，每次進來都會隨機抽 5 題。每題只能作答<strong>一次</strong>，答完就不能修改。</span></li>
+                    <li><b>學分</b><span>學分看 5 題之中<strong>答對幾題</strong>，不是每題固定加分：</span></li>
+                    <li><b>對照表</b><span>
+                        <table class="rules-table">
+                            <tr><th>答對</th><td>0 題</td><td>1 題</td><td>2 題</td><td>3 題</td><td>4 題</td><td>5 題</td></tr>
+                            <tr><th>學分</th><td>0</td><td>5</td><td>7</td><td>10</td><td>12</td><td>12</td></tr>
+                        </table></span></li>
+                    <li><b>最高學分</b><span>答對 4 題就能拿到最高的 <strong>12 學分</strong>，全對不會再多。</span></li>
+                    <li><b>結算</b><span>5 題都答完才會結算，結算後這棟建築的三選一<strong>就關閉，不能重玩</strong>。中途可按「回到走廊」，回來會接著剛才的進度。</span></li>
+                    <li><b>畢業</b><span>每棟建築的學分，取「跑酷」和「三選一」兩關中較高的那一個；全部加起來滿 <strong>128 學分</strong>就能畢業。</span></li>
+                </ul>
+                <button id="quiz-rules-go" onclick="startQuizNow()">開始答題</button>
+            </div>
+        </div>
+        <button class="back-btn" onclick="leaveQuiz()">回到走廊</button>
+        <div id="quiz-result" hidden>
+            <h2 id="quiz-score"></h2>
+            <p id="quiz-credit"></p>
+            <p id="quiz-cheer"></p>
+            <button onclick="leaveRoom()">離開建築</button>
+        </div>
+    </div>
+
+    <div id="question-screen" hidden>
+        <canvas id="question-canvas" width="1344" height="756"></canvas>
+        <h2 id="question-title"></h2>
+        <button id="question-back" class="back-btn" onclick="resumeQuiz()">回到座位</button>
+    </div>
+
+    <div id="room-screen" hidden>
+        <h2 id="room-title"></h2>
+        <button class="back-btn" onclick="openHall(document.getElementById('hall-title').textContent.split('｜')[1])">回到走廊</button>
+    </div>
+
+    <audio id="click-sound" preload="auto">
+        <source src="assets/audio/click.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="world/world-map.js"></script>
+    <script src="world/world.js"></script>
+    <script src="script.js"></script>
+    <script src="world/campus-data.js"></script>
+    <script src="world/npcs.js"></script>
+    <script src="world/campus.js"></script>
+    <script src="world/scene.js"></script>
+    <script src="world/indoor.js"></script>
+    <script src="world/questions.js"></script>
+    <script src="world/quiz.js"></script>
+    <script src="world/drag.js"></script>
+    <script src="world/credits.js"></script>
+    <script src="world/dialogue.js"></script>
+    <script src="world/bgm.js"></script>
+    <script src="world/music.js"></script>
+    <button id="bgm-info-btn" onclick="Music.openInfo(); this.blur()" title="音樂資訊" hidden>♪</button>
+    <button id="bgm-toggle" onclick="Music.toggleMute(); this.blur()" title="背景音樂開關" hidden>🔊</button>
+    <div id="bgm-info" class="rules-overlay" hidden onclick="if (event.target === this) Music.closeInfo()">
+        <div class="rules-box">
+            <h2>♪ 背景音樂</h2>
+            <ul>
+                <li><b>大世界探索</b><span>〈Yoiyami Core Theme – Deep Blue Ambient Piano〉<br>作者：Yoiyami（CC0）</span></li>
+                <li><b>三選一</b><span>〈First Light Particles〉<br>作者：Yoiyami（CC0）</span></li>
+                <li><b>跑酷 第 1、2 階段</b><span>〈Pixel Sprinter〉<br>作者：Zane Little Music（CC0），本遊戲將速度放慢為 0.85 倍</span></li>
+                <li><b>跑酷 第 3 階段</b><span>〈Boss Fight〉（Chiptune Adventures）<br>作者：Juhani Junkala（CC0）</span></li>
+            </ul>
+            <p class="rules-note">以上音樂皆於 OpenGameArt 以 CC0 授權釋出，感謝創作者。</p>
+            <button onclick="Music.closeInfo()">關閉</button>
+        </div>
+    </div>
+</body>
+</html>
