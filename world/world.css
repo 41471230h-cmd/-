@@ -1,0 +1,140 @@
+[hidden]{
+    display: none !important;
+}
+
+#world-screen {
+        position: fixed;
+        inset: 0;
+
+        width: 100%;
+        height: 100vh;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        overflow: hidden;
+        background-color: #bab9b9;
+}
+
+#world-map-container {
+    position: relative;
+
+    width: min(100vw, 177.777vh);
+    aspect-ratio: 16 / 9;
+}
+
+#world-map {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.world-entry {
+    position: absolute;
+
+    width: 7%;
+    height: 9%;
+
+    transform: translate(-50%, -50%);
+
+    background-color: rgba(255, 215, 0, 0.35);
+    border: 3px solid #ffcc00;
+    border-radius: 8px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    color: #222;
+    font-weight: bold;
+    font-size: clamp(9px, 1vw, 15px);
+
+    pointer-events: none;
+}
+
+.main-entry {
+    left: 19%;
+    top: 58.4%;
+    width: 9%;
+    height: 4.6%;
+}
+
+.library-entry {
+    left: 50%;
+    top: 39.3%;
+    width: 9%;
+    height: 4.6%;
+}
+
+.gongguan-entry {
+    left: 81%;
+    top: 58.4%;
+    width: 9%;
+    height: 4.6%;
+}
+
+/* 本部小地圖畫面 */
+#main-map-screen {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    overflow: hidden;
+    background-color: #bab9b9;
+}
+
+/* 本部小地圖裁切容器 */
+#main-map-container {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+}
+
+/* 本部小地圖圖片 */
+#main-map-image {
+    position: absolute;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transform: none;
+}
+
+/* =========================
+   玩家角色：大獅
+========================= */
+
+#world-player {
+    position: absolute;
+
+    width: 14%;
+    aspect-ratio: 300 / 205;
+
+    left: 50%;
+    top: 50%;
+
+    transform: translate(-50%, -50%);
+
+    background-image: url("../assets/images/lion-sprite.png");
+
+    background-repeat: no-repeat;
+    background-size: 400% 500%;
+
+    background-position: 0% 0%;
+
+    z-index: 10;
+
+    pointer-events: none;
+}
